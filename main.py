@@ -17,7 +17,7 @@ def main():
     trainer = TrainingModel(model_path=MODEL_PATH)
 
     if not trainer.load_model():
-        print("الموديل مش موجود بعد. لازم تدربه وتحفظه أولاً.")
+        print("Model not found. Please train and save the model first.")
         return
 
     feature_cols = list(trainer.model.feature_names_in_)
@@ -36,8 +36,8 @@ def main():
             latest_row = df_features.iloc[[-1]]
             pred = trainer.predict_latest(latest_row, feature_cols)
 
-            signal = "شراء" if pred["prediction"] == 1 else "بيع"
-            trend = "صاعد" if pred["direction"] == "UP" else "نازل"
+            signal = "BUY" if pred["prediction"] == 1 else "SELL"
+            trend = "UP" if pred["direction"] == "UP" else "DOWN"
             latest_date = str(df.index[-1].date())
             latest_price = float(df["close"].iloc[-1])
 
@@ -50,11 +50,11 @@ def main():
             })
 
             lines.append(
-                f"{ticker}: {signal} ({trend} | الثقة {pred['confidence']}%) | "
-                f"السعر {latest_price:.2f} | {latest_date}"
+                f"{ticker}: {signal} ({trend} | Confidence {pred['confidence']}%) | "
+                f"Price {latest_price:.2f} | {latest_date}"
             )
         except Exception as e:
-            lines.append(f"{ticker}: صار خطأ ({e})")
+            lines.append(f"{ticker}: Error occurred ({e})")
 
     if results:
         db.save_signals(results)
@@ -67,7 +67,7 @@ def main():
 
     users = db.get_active_users()
     if not users:
-        print("ما في مستخدمين مسجلين")
+        print(" No registered users found  ")
         return
 
     notifier = EmailNotifier(
@@ -76,8 +76,8 @@ def main():
     )
 
     for user_email in users:
-        sent = notifier.send_message(user_email, "تقرير السوق اليومي", body)
-        print(f"{user_email}: {'انبعت' if sent else 'ما انبعت'}")
+        sent = notifier.send_message(user_email, "Daily Market Report", body)
+        print(f"{user_email}: {'Sent' if sent else 'Failed to send'}")
         
 
 
